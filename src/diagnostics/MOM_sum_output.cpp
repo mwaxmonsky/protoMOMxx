@@ -436,16 +436,12 @@ std::optional<EnergyStats> SumOutput::write_energy(const amrex::MultiFab &u,
     //        and the semi-Boussinesq and non-Boussinesq APE.
     logger::fatal("write_energy: The non-Boussinesq mode is not implemented yet.");
   }
-  // MOM6's GV%H_to_RZ and GV%H_to_Z. In the Boussinesq mode, without unit
-  // scaling and at the default H_TO_M, they are Rho0 and 1 exactly.
-  // todo: take them from the vertical grid once it has the thickness-unit
-  //       conversion factors.
-  const double H_to_RZ = GV_.Rho0();
-  const double H_to_Z = 1.0;
+  const double H_to_RZ = GV_.H_to_RZ();
+  const double H_to_Z = GV_.H_to_Z();
   const double Rho0 = GV_.Rho0();
 
   // The work field, over the computational domain only. The per-cell terms
-  // come from the box-level kernels in src/mom_kernels/mom_sum_output, which
+  // come from the box-level kernels in src/mom_kernels/diagnostics/mom_sum_output, which
   // MOM6 also calls through turbotmp_mom_sum_output_bridge. Each kernel
   // forms MOM6's masked area, areaTm = mask2dT * areaT, in place.
   amrex::MultiFab tmp1 = domain_.make_h_field({.nk = nz, .nghost_i = 0, .nghost_j = 0});
