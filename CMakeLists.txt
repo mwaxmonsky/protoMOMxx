@@ -6,6 +6,15 @@ include(GNUInstallDirs)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+# Do not fuse a*b+c into an FMA instruction, as MOM6 does not (turbo-stack's
+# TurboCompilerFlags.cmake builds it with -ffp-contract=off). GCC's default for
+# the gnu++ dialects is -ffp-contract=fast, which contracts whenever the target
+# has FMA -- e.g. Derecho's ncarcompilers wrapper adds -march=znver3 -- and the
+# rounding then differs from MOM6 in the last bit, enough to change answers
+# (the bathymetry, grid metrics, time step and ocean.stats all differed).
+add_compile_options(
+  "$<$<AND:$<COMPILE_LANGUAGE:CXX>,$<CXX_COMPILER_ID:GNU,Clang,AppleClang,IntelLLVM>>:-ffp-contract=off>")
+
 option(PROTOMOM_CUDA "Build with Cuda backend" OFF)
 option(PROTOMOM_ADD_TEST_TARGETS "Build test targets" OFF)
 option(PROTOMOM_FETCH_DEPS "Fetch missing dependencies automatically" ON)
