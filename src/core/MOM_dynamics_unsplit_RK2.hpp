@@ -68,8 +68,11 @@ struct DynUnsplitRK2 {
   /// @param dt The time step [T ~> s].
   /// @param forces The mechanical forcing.
   /// @param x_first If true, the continuity solver advects zonally first.
+  /// @param ntrunc The number of velocity truncations on this PE, to which
+  ///        the truncations of the step are added. MOM6 passes a pointer to
+  ///        it to vertvisc at initialization instead.
   void step(State &state, ViscFields &visc, amrex::Real dt, const MechForcing &forces,
-            bool x_first) const;
+            bool x_first, int &ntrunc) const;
 };
 
 /// @brief Read the unsplit RK2 time stepper's options and set up the modules

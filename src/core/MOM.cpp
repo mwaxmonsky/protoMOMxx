@@ -94,7 +94,8 @@ void Model::step(const MechForcing &forces, const Time time_start,
       // defer: step_MOM_dyn_split_RK2
       logger::fatal("step: The split time stepping (SPLIT = True) is not implemented yet.");
     } else if (config_.use_RK2) {
-      dyn_unsplit_RK2_->step(state_, visc_, dt, forces, config_.first_direction % 2 == 0);
+      dyn_unsplit_RK2_->step(state_, visc_, dt, forces, config_.first_direction % 2 == 0,
+                             ntrunc_);
     } else {
       // defer: step_MOM_dyn_unsplit
       logger::fatal("step: The unsplit RK3 time stepping (USE_RK2 = False) "

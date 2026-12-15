@@ -391,7 +391,7 @@ void VertVisc::vertvisc_coef(const amrex::MultiFab &u, const amrex::MultiFab &v,
 
 void VertVisc::vertvisc(amrex::MultiFab &u, amrex::MultiFab &v, const amrex::MultiFab &h,
                         const MechForcing &forces, const ViscFields &visc, const amrex::Real dt,
-                        const ViscCoupling &coupling) const {
+                        const ViscCoupling &coupling, int &ntrunc) const {
   check_field(u, Stagger::XFace, 0, "vertvisc", "u");
   check_field(v, Stagger::YFace, 0, "vertvisc", "v");
   // With DIRECT_STRESS, the thickness at a velocity point comes from the h
@@ -417,10 +417,6 @@ void VertVisc::vertvisc(amrex::MultiFab &u, amrex::MultiFab &v, const amrex::Mul
   const amrex::Array4<const amrex::Real> none{};
   const amrex::Array4<amrex::Real> none_out{};
   const amrex::Array4<int> none_int{};
-
-  // defer: the count of truncated velocities, which MOM6 keeps (ntrunc) for
-  //        MOM_sum_output to report.
-  int ntrunc = 0;
 
   for (amrex::MFIter mfi(h); mfi.isValid(); ++mfi) {
     // MOM6's IscB:IecB, jsc:jec and isc:iec, JscB:JecB.

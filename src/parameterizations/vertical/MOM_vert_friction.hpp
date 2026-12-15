@@ -81,11 +81,14 @@ struct VertVisc {
   /// @param visc The viscosities and bottom boundary layer properties.
   /// @param dt The time step [T ~> s].
   /// @param coupling The coupling coefficients from vertvisc_coef.
+  /// @param ntrunc The number of velocity truncations on this PE, to which
+  ///        the truncations of this call are added. MOM6 keeps a pointer to
+  ///        the model's count (CS%ntrunc) instead.
   /// @throws logger::FatalError if a field has the wrong stagger or too few
   ///         ghost cells.
   void vertvisc(amrex::MultiFab &u, amrex::MultiFab &v, const amrex::MultiFab &h,
                 const MechForcing &forces, const ViscFields &visc, amrex::Real dt,
-                const ViscCoupling &coupling) const;
+                const ViscCoupling &coupling, int &ntrunc) const;
 };
 
 /// @brief Read the options of the vertical viscosity. The analogue of MOM6's

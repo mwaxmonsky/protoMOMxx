@@ -156,7 +156,7 @@ DynUnsplitRK2 make_dyn_unsplit_RK2(const Domain &domain, const Grid &G, const Ve
 }
 
 void DynUnsplitRK2::step(State &state, ViscFields &visc, const amrex::Real dt,
-                         const MechForcing &forces, const bool x_first) const {
+                         const MechForcing &forces, const bool x_first, int &ntrunc) const {
 
   // defer: the DEBUG checksums between the stages (MOM_state_chksum,
   //        MOM_accel_chksum). make_dyn_unsplit_RK2 rejects DEBUG = True.
@@ -248,7 +248,7 @@ void DynUnsplitRK2::step(State &state, ViscFields &visc, const amrex::Real dt,
   set_visc.set_viscous_ML(u, v, h_av, forces, dt_visc, visc);
   thickness_to_dz(h_av, dz, GV, /*halo_size=*/1);
   vertvisc.vertvisc_coef(up, vp, h_av, dz, visc, dt_pred, coupling);
-  vertvisc.vertvisc(up, vp, h_av, forces, visc, dt_pred, coupling);
+  vertvisc.vertvisc(up, vp, h_av, forces, visc, dt_pred, coupling, ntrunc);
   domain.pass_vector(up, vp);
 
   // uh = up[n-1/2] * h[n-1/2]
@@ -276,9 +276,9 @@ void DynUnsplitRK2::step(State &state, ViscFields &visc, const amrex::Real dt,
   // u[n] <- u*[n] + dt d/dz visc d/dz u[n]
   thickness_to_dz(h_av, dz, GV, /*halo_size=*/1);
   vertvisc.vertvisc_coef(up, vp, h_av, dz, visc, dt, coupling);
-  vertvisc.vertvisc(up, vp, h_av, forces, visc, dt, coupling);
+  vertvisc.vertvisc(up, vp, h_av, forces, visc, dt, coupling, ntrunc);
   vertvisc.vertvisc_coef(u, v, h_av, dz, visc, dt, coupling);
-  vertvisc.vertvisc(u, v, h_av, forces, visc, dt, coupling);
+  vertvisc.vertvisc(u, v, h_av, forces, visc, dt, coupling, ntrunc);
   domain.pass_vector(up, vp);
   domain.pass_vector(u, v);
 

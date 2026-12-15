@@ -148,8 +148,10 @@ TEST(DynUnsplitRK2Test, StateAtRestStaysNearRest) {
     amrex::MultiFab h_start(state.h.boxArray(), state.h.DistributionMap(), state.h.nComp(), ng);
     amrex::MultiFab::Copy(h_start, state.h, 0, 0, state.h.nComp(), ng);
 
-    dyn.step(state, visc, /*dt=*/300.0, forces, /*x_first=*/true);
+    int ntrunc = 0;
+    dyn.step(state, visc, /*dt=*/300.0, forces, /*x_first=*/true, ntrunc);
 
+    EXPECT_EQ(ntrunc, 0) << n_boxes << " boxes";
     EXPECT_LT(max_difference(state.h, h_start), max_dh) << n_boxes << " boxes";
     EXPECT_LT(max_abs(state.u), max_velocity) << n_boxes << " boxes";
     EXPECT_LT(max_abs(state.v), max_velocity) << n_boxes << " boxes";
@@ -231,9 +233,11 @@ TEST(DynUnsplitRK2Test, WindDrivenStepsSameOnSixBoxesAsOnOne) {
   WindCase one(/*n_boxes=*/1);
   WindCase six(/*n_boxes=*/6);
   for (WindCase *c : {&one, &six}) {
+    int ntrunc = 0;
     for (int n = 0; n < 2; ++n) {
-      c->dyn.step(c->state, c->visc, /*dt=*/300.0, c->forces, /*x_first=*/true);
+      c->dyn.step(c->state, c->visc, /*dt=*/300.0, c->forces, /*x_first=*/true, ntrunc);
     }
+    EXPECT_EQ(ntrunc, 0);
   }
   ASSERT_GT(one.state.u.norminf(), 0.0);
   expect_same_values(six.state.u, one.state.u, "u");

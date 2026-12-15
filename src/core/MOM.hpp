@@ -143,9 +143,8 @@ private:
   std::optional<DynUnsplitRK2> dyn_unsplit_RK2_;
 
   /// @brief The number of velocity truncations since the last write of the
-  /// integrated diagnostics (MOM6's CS%ntrunc).
-  /// defer: MOM6's vertvisc counts the truncations. vertvisc keeps its
-  ///        count local for now (MOM_vert_friction.cpp), so this stays 0.
+  /// integrated diagnostics (MOM6's CS%ntrunc). vertvisc adds to it, and
+  /// write_energy sums it over the PEs and resets it.
   int ntrunc_ = 0;
 
   /// @brief The total number of dynamics steps taken (MOM6's CS%nstep_tot).

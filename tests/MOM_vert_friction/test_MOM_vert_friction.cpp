@@ -104,8 +104,10 @@ struct Case {
   void run() {
     MOM::thickness_to_dz(state.h, dz, GV, /*halo_size=*/1);
     vertvisc.vertvisc_coef(state.u, state.v, state.h, dz, visc, /*dt=*/300.0, coupling);
-    vertvisc.vertvisc(state.u, state.v, state.h, forces, visc, /*dt=*/300.0, coupling);
+    vertvisc.vertvisc(state.u, state.v, state.h, forces, visc, /*dt=*/300.0, coupling, ntrunc);
   }
+
+  int ntrunc = 0;  ///< The number of velocity truncations of run().
 };
 
 /// @brief The sum of a field over the valid points of layer k, each point
